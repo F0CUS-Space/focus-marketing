@@ -1,0 +1,39 @@
+/* Colors. Pick the active one with `theme` in content/site.ts. */
+
+:root,
+[data-theme="burgundy"] {
+  --brand-from: #860f31;
+  --brand-to: #6c0c28;
+  --tint: #fff5f7;
+  --ink: #590d22;
+  --action: #c9184a;
+  --action-hover: #a8123c;
+}
+
+/* Alternatives. Only the two gradient colors come from the brief;
+   the supporting colors are matched to them. */
+[data-theme="blue"] {
+  --brand-from: #207de9;
+  --brand-to: #1767c8;
+  --tint: #f4f9ff;
+  --ink: #0c2f5c;
+  --action: #1767c8;
+  --action-hover: #1155a8;
+}
+
+[data-theme="purple"] {
+  --brand-from: #a858e8;
+  --brand-to: #8f42d0;
+  --tint: #fbf6ff;
+  --ink: #3d1760;
+  --action: #8f42d0;
+  --action-hover: #7733b1;
+}
+
+:root {
+  --brand: linear-gradient(160deg, var(--brand-from), var(--brand-to));
+  --page: #fff;
+  --soft: color-mix(in srgb, var(--action) 20%, #fff);
+  --text: color-mix(in srgb, var(--ink) 55%, #333);
+  --line: color-mix(in srgb, var(--ink) 16%, #fff);
+}
