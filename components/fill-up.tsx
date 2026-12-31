@@ -28,7 +28,7 @@ export function FillUp() {
   useEffect(() => {
     const el = track.current;
     if (!live || !el) return;
-    const [stage, word, front, answer] = [".fill-stage", ".fill-word", ".fill-front", ".fill-answer"].map((s) => el.querySelector<HTMLElement>(s)!);
+    const [stage, word, front, answer, high, low] = [".fill-stage", ".fill-word", ".fill-front", ".fill-answer", ".edge-top", ".edge-low"].map((s) => el.querySelector<HTMLElement>(s)!);
     word.style.setProperty("--wave", wave(getComputedStyle(el).getPropertyValue("--action").trim()));
     let frame = 0;
     let shown = NaN;
@@ -51,7 +51,7 @@ export function FillUp() {
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
       // In screens: -1 as the section appears at the bottom, 0 as it fills the screen, 1 as it leaves.
-      const target = Math.min(1.2, Math.max(-1.2, -el.getBoundingClientRect().top / innerHeight));
+      const target = Math.min(1.2, Math.max(-1.2, -el.getBoundingClientRect().top / stage.clientHeight));
       if (Number.isNaN(shown)) shown = target;
       // The surface keeps up with the scroll, and gets choppy when moved fast.
       const move = (target - shown) * (1 - Math.exp(-dt * 20));
@@ -70,6 +70,9 @@ export function FillUp() {
       word.style.setProperty("--drift", ((t * 0.32) % 1).toFixed(4));
 
       // One screen of scroll lifts the surface by one screen.
+      const box = el.getBoundingClientRect();
+      low.classList.toggle("on", shown > 0.14 && box.bottom > innerHeight);
+      high.classList.toggle("on", shown > 0.97 && box.bottom > 0);
       const big = Math.min(H * 0.035, W * 0.03) * (0.7 + chop * 1.3);
       const reach = H + big * 2;
       front.style.clipPath = below(H + big - part(shown, 0, 0.9) * reach, W, H, big, t * 1.1);
@@ -78,9 +81,10 @@ export function FillUp() {
 
     const watch = new IntersectionObserver((all) => {
       cancelAnimationFrame(frame);
+      if (!all.at(-1)!.isIntersecting) [high, low].forEach((e) => e.classList.remove("on"));
       // Several can arrive together; the last is the current one.
       if (all.at(-1)!.isIntersecting) frame = requestAnimationFrame(draw);
-    });
+    }, { rootMargin: "120px 0px" }); // iPhones show a little of the page above the top of the screen
     watch.observe(el);
     return () => {
       watch.disconnect();
@@ -108,6 +112,8 @@ export function FillUp() {
           </p>
         </div>
       </div>
+      <i className="edge edge-top" aria-hidden="true" />
+      <i className="edge edge-low" aria-hidden="true" />
     </section>
   );
 }

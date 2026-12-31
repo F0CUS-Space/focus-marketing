@@ -1,14 +1,19 @@
 @import "./theme.css";
 
 *, *::before, *::after { box-sizing: border-box; }
+/* A whole phone screen. iPhones also show the page behind Safari's floating bar, which lvh leaves out. */
+:root { --bar: 0rem; --screen: calc(100lvh + var(--bar)); }
+@supports (-webkit-touch-callout: none) { :root { --bar: 4rem; } }
 html { overflow-x: clip; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--page);
+  background: var(--brand-from); /* phones color their own bars with this */
   color: var(--text);
   font: 400 1.125rem/1.55 var(--font-archivo), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+main { background: var(--page); }
+.contact-page main { background: none; }
 h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
@@ -41,9 +46,9 @@ h1, h2, h3 {
 .nav a:hover { text-decoration-color: currentColor; }
 
 /* Hero */
-.hero { position: relative; overflow: hidden; background: var(--brand); color: #fff; min-height: 100svh; display: flex; flex-direction: column; }
+.hero { position: relative; overflow: hidden; background: var(--brand); color: #fff; min-height: var(--screen); padding-bottom: calc(var(--screen) - 100svh); display: flex; flex-direction: column; }
 .hero-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; padding: 2vh clamp(1.25rem, 3vw, 3.5rem) clamp(1.5rem, 4vh, 3rem); }
-.hero h1 { color: #fff; font-weight: 700; font-size: min(11.4vw, 25svh); line-height: .98; letter-spacing: -.045em; margin-left: -.02em; max-width: 7.9em; }
+.hero h1 { color: #fff; font-weight: 700; font-size: min(11.4vw, 25svh); line-height: 1.02; letter-spacing: -.045em; margin-left: -.02em; max-width: 7.9em; }
 .hero-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
 .hero-intro { max-width: 32rem; font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; }
 .ask { --r: 2.25rem; background: #fff; color: var(--ink); padding: 1.25rem 1.25rem 1.25rem 1.75rem; }
@@ -72,24 +77,29 @@ h1, h2, h3 {
 .big { font-size: clamp(2.5rem, 5.6vw, 5.5rem); line-height: 1; letter-spacing: -.045em; font-weight: 700; margin-left: -.04em; }
 
 /* Half empty: the big words fill, then the screen does. See components/fill-up.tsx */
-.fill-side { display: grid; align-items: center; min-height: 100svh; padding-block: 4rem; }
+.fill-side { display: grid; align-items: center; min-height: var(--screen); padding-block: 4rem; }
 .fill-side p { margin-block: 0; color: var(--ink); font: 600 clamp(1.5rem, min(3.1vw, 5.4svh), 3.25rem)/1.18 var(--font-sora), sans-serif; letter-spacing: -.035em; text-wrap: balance; }
 .fill-word { position: relative; display: block; width: fit-content; margin: .06em 0 -.08em -.05em; padding: 0 .06em .18em 0; color: #fff; font-size: min(18.3vw, 40svh, 19.5rem); font-weight: 750; line-height: 1; letter-spacing: -.04em; white-space: nowrap; }
 /* One word painted in two colors: pale, and full up to a water line. Never two copies, which can slip apart while scrolling. */
 .fill-side:not(.fill-answer) .fill-word {
   --pale: color-mix(in srgb, var(--action) 24%, #fff); --half: .58em;
-  color: transparent; -webkit-background-clip: text; background-clip: text; background-color: var(--pale);
-  background-image: var(--wave, none), linear-gradient(var(--action), var(--action));
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: var(--wave, none), linear-gradient(var(--action), var(--action)), linear-gradient(var(--pale), var(--pale));
   background-repeat: repeat-x, no-repeat;
-  background-size: 2em calc(var(--swell, 0px) * 2), 100% 200%;
-  background-position: calc(var(--drift, 0) * -2em) calc(var(--level, var(--half)) - var(--swell, 0px)), 0 calc(var(--level, var(--half)) + var(--swell, 0px) - 1px);
+  background-size: 2em calc(var(--swell, 0px) * 2), 100% 200%, auto;
+  background-position: calc(var(--drift, 0) * -2em) calc(var(--level, var(--half)) - var(--swell, 0px)), 0 calc(var(--level, var(--half)) + var(--swell, 0px) - 1px), 0 0;
 }
 .fill-answer { background: var(--brand); }
+/* iPhone Safari paints the areas behind its bars with the plain color of the last thing fixed to that edge.
+   These thin lines, in the color already there, tell it when the water has arrived. */
+.edge { display: none; position: fixed; inset: auto 0 0; z-index: 1; height: 6px; background: var(--brand-to); pointer-events: none; }
+.edge-top { inset: 0 0 auto; background: var(--brand-from); }
+@supports (-webkit-touch-callout: none) { .edge.on { display: block; } }
 .fill-answer p { color: #fff; }
-.fill-answer .fill-word { margin-bottom: 0; color: #fff; font-size: min(14.9vw, 40svh, 15.8rem); }
+.fill-answer .fill-word { margin-left: -.01em; margin-bottom: 0; color: #fff; font-size: min(14.9vw, 40svh, 15.8rem); }
 .fill-front { background: var(--action); }
-.fill.live { height: 200svh; }
-.fill.live .fill-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.fill.live { height: calc(var(--screen) * 2); }
+.fill.live .fill-stage { position: sticky; top: 0; height: var(--screen); overflow: hidden; }
 .fill.live :is(.fill-front, .fill-answer) { position: absolute; inset: 0; clip-path: inset(100% 0 0); }
 @media (max-width: 34rem), (max-aspect-ratio: 9/10) {
   .fill-side p { font-size: clamp(1.5rem, 4.4vw, 3rem); }
@@ -112,13 +122,15 @@ h1, h2, h3 {
 .story.live .story-text { height: calc(var(--parts) * 100svh); margin-top: -100svh; padding-block: 0; }
 .studio { background: linear-gradient(#fff, var(--tint) 45%, color-mix(in srgb, var(--action) 24%, var(--tint))); }
 .studio-dark { background: var(--brand); }
+.studio-dark + .edge { background: color-mix(in srgb, var(--brand-from), var(--brand-to)); }
+.studio + .edge { background: var(--tint); }
 .studio-dark :is(h3, h4, p, .text-link) { color: #fff; }
 .studio-dark .text-link { text-decoration-color: rgb(255 255 255 / .45); }
 .story-text { position: relative; flex: 1; display: flex; flex-direction: column; padding-block: clamp(1.5rem, 5svh, 3.5rem); pointer-events: none; }
 .story-text a { pointer-events: auto; }
 .story h3 { font-size: 1.1875rem; line-height: 1.3; letter-spacing: -.02em; }
 .steps { display: grid; gap: 2.5rem; margin-top: 1rem; }
-.step h4 { margin: 0; color: var(--ink); font: 700 clamp(2.125rem, 4.4vw, 4.25rem)/1.02 var(--font-sora), sans-serif; letter-spacing: -.045em; text-wrap: balance; }
+.step h4 { margin: 0; color: var(--ink); font: 700 clamp(2.125rem, 4.4vw, 4.25rem)/1.06 var(--font-sora), sans-serif; letter-spacing: -.045em; text-wrap: balance; }
 .step p { margin-top: 1rem; max-width: 27rem; color: var(--ink); font-size: clamp(1.0625rem, 1.35vw, 1.3125rem); line-height: 1.42; text-wrap: pretty; }
 /* Reduced motion: all the writing at once, so each part is smaller. */
 .story:not(.live) .steps { gap: 1.75rem; }
@@ -144,18 +156,17 @@ h1, h2, h3 {
 .msg { display: flex; flex-direction: column; align-items: flex-start; margin-top: .5rem; padding-right: 8%; }
 .msg.first { margin-top: clamp(2rem, 4vw, 3.5rem); }
 .msg-you { align-items: flex-end; padding: 0 0 0 8%; scroll-margin-top: 18svh; }
-.msg-us { position: relative; padding-left: clamp(3rem, 5.5vw, 5rem); }
-.msg-us.last::before { content: ""; position: absolute; left: 0; bottom: 0; width: clamp(2.25rem, 4vw, 3.5rem); aspect-ratio: 1; background: url(/logo/focus-marketing-icon-black.svg) center / contain no-repeat; transition: opacity .2s; }
-.who { margin-bottom: .5rem; font-size: 1rem; font-weight: 600; color: var(--ink); transition: opacity .2s; }
+.who { display: flex; align-items: center; gap: .45rem; margin-bottom: .5rem; font-size: 1rem; font-weight: 600; color: var(--ink); transition: opacity .4s; }
+.msg-us .who::before { content: ""; width: 1.125rem; height: 1.125rem; background: url(/logo/focus-marketing-icon-black.svg) center / contain no-repeat; }
 .slot { position: relative; max-width: 100%; }
-.text { width: fit-content; max-width: 28rem; overflow: hidden; border-radius: 1.4em 1.4em 1.4em .35em; background: #fff; color: var(--ink); transform-origin: 0 100%; }
-.text p, .text-title h3 { padding: .75em 1.05em; }
+.text { --corner: .35em; width: fit-content; max-width: 28rem; overflow: hidden; border-radius: 1.4em 1.4em 1.4em var(--corner); background: #fff; color: var(--ink); transform-origin: 0 100%; }
+.text p, .text-title h3 { padding: .75em 1.05em; text-wrap: pretty; }
 .text-title { max-width: none; }
 .text-title h3 { font-size: clamp(1.5rem, 2.5vw, 2.375rem); line-height: 1.1; padding: .5em .65em .55em; }
 .inline-art { aspect-ratio: 1; overflow: hidden; background: var(--brand); }
-.msg-us.last .text { border-bottom-left-radius: 0; }
+.msg-us.last .text { --corner: 0em; }
 .msg-you .text { max-width: 17em; margin-left: auto; border-radius: 1.4rem 1.4rem 0 1.4rem; background: var(--action); color: #fff; transform-origin: 100% 100%; font: 600 clamp(1.375rem, 2.2vw, 2.125rem)/1.15 var(--font-sora), sans-serif; letter-spacing: -.035em; }
-.msg-you .text p { padding: .6em .75em .65em; }
+.msg-you .text p { padding: .6em .75em .65em; text-wrap: wrap; }
 
 /* Large screens: the chat on the left, a drawing that answers it held on the right */
 .we-do { display: none; }
@@ -233,10 +244,19 @@ h1, h2, h3 {
 .msg-you .slot .text + .dots { left: auto; right: 0; }
 .dots i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--ink); opacity: .35; }
 .msg-you .dots i { background: #fff; opacity: .55; }
-.chat.live .msg:not(.sent):not(.ending) .text { opacity: 0; transform: translateY(.75rem); }
-.chat.live .msg:not(.sent):not(:has(.dots)) .who, .chat.live .msg-us:not(.sent)::before { opacity: 0; }
-.chat.live .msg.sent .text { animation: send .5s cubic-bezier(.22, 1, .36, 1) both; }
-@keyframes send { from { opacity: 0; transform: translateY(.75rem); } to { opacity: 1; transform: none; } }
+.chat.live .msg:not(.sent):not(.ending) .text { opacity: 0; }
+.chat.live .msg:not(.sent):not(:has(.dots)) .who { opacity: 0; }
+/* The typing bubble opens up into the message: same corner, same color, then the words. */
+.chat.live .msg.sent .text { animation: open-us .8s cubic-bezier(.4, .05, .1, 1) both, show .15s both; }
+.chat.live .msg-you.sent .text { animation-name: open-you, show; }
+.chat.live .msg.sent .text > * { animation: show .5s .22s ease-out both; }
+.chat.live .dots { transform-origin: 0 100%; animation: arrive .45s .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+.chat.live .msg-you .dots { transform-origin: 100% 100%; }
+.chat.live .sent .dots { opacity: 0; transition: opacity .25s; pointer-events: none; }
+@keyframes open-us { from { clip-path: inset(0 max(0px, 100% - 5.7rem) max(0px, 100% - 3.2rem) 0 round 1.75rem 1.75rem 1.75rem 0); } to { clip-path: inset(0 round 1.4em 1.4em 1.4em var(--corner)); } }
+@keyframes open-you { from { clip-path: inset(0 0 max(0px, 100% - 3.2rem) max(0px, 100% - 5.7rem) round 1.75rem 1.75rem 0 1.75rem); } to { clip-path: inset(0 round 1.4rem 1.4rem 0 1.4rem); } }
+@keyframes show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes arrive { from { opacity: 0; transform: scale(.5); } }
 .ending { min-height: 4rem; }
 .chat-bar { width: min(100%, 48rem); margin: 1.5rem auto 0; }
 .chat-bar .ask { border-radius: 2.25rem 2.25rem 0 2.25rem; box-shadow: 0 0 0 1px var(--line); }
@@ -280,7 +300,7 @@ h1, h2, h3 {
 .night li { counter-increment: n; }
 .night li::before { content: counter(n); display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1.25rem; border-radius: 50% 50% 50% 0; background: var(--action); color: #fff; font: 600 1.25rem/1 var(--font-sora), sans-serif; }
 .night h3 { font-size: clamp(1.375rem, 1.8vw, 1.75rem); letter-spacing: -.03em; }
-.night p { margin-top: .5rem; max-width: 24rem; line-height: 1.45; }
+.night p { text-wrap: pretty; margin-top: .5rem; max-width: 24rem; line-height: 1.45; }
 .pocket { padding-top: clamp(4.5rem, 9vw, 9rem); overflow: hidden; }
 .phones { display: flex; gap: clamp(1rem, 2.5vw, 2.5rem); margin-top: clamp(2.5rem, 5vw, 5rem); padding-inline: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
 .phone { flex: 0 0 min(68vw, 19rem); width: min(68vw, 19rem); height: min(108vw, 30rem); object-fit: cover; object-position: top; scroll-snap-align: center; }
@@ -297,10 +317,10 @@ h1, h2, h3 {
 .shots img { width: 100%; min-width: 0; object-fit: cover; }
 
 /* Contact */
-.contact-page { background: var(--brand); color: #fff; min-height: 100svh; }
+.contact-page { background: var(--brand); color: #fff; min-height: var(--screen); }
 .contact { display: grid; gap: 3rem; padding-block: clamp(2rem, 5vw, 5rem) clamp(4rem, 8vw, 8rem); }
 .contact h1 { color: #fff; font-size: clamp(3rem, 7vw, 7rem); font-weight: 700; line-height: 1; letter-spacing: -.045em; margin-left: -.04em; }
-.contact-intro { margin-top: 2rem; max-width: 28rem; font-size: 1.375rem; line-height: 1.4; }
+.contact-intro { text-wrap: pretty; margin-top: 2rem; max-width: 28rem; font-size: 1.375rem; line-height: 1.4; }
 .contact-details { margin-top: 2rem; }
 .form { --r: 2.5rem; display: grid; gap: 1.5rem; background: #fff; padding: clamp(1.5rem, 4vw, 3rem); }
 .field label { display: block; font-weight: 600; color: var(--ink); }
@@ -316,12 +336,17 @@ h1, h2, h3 {
 
 /* Closing invitation and footer */
 .footer { background: var(--brand); color: #fff; overflow: hidden; }
+/* The page ends on the color iPhones show below it. */
+@supports (-webkit-touch-callout: none) {
+  .footer { background: linear-gradient(var(--brand-to), var(--brand-from)); }
+  .contact-page { background: linear-gradient(var(--brand-from), var(--brand-to) 55%, var(--brand-from)); }
+}
 .contact-page .footer { background: none; }
 .invite { display: grid; gap: 3rem; padding-block: clamp(5rem, 10vw, 10rem) clamp(4rem, 8vw, 8rem); }
-.invite h2 { color: #fff; font-size: clamp(3.25rem, 8.5vw, 8.5rem); font-weight: 700; line-height: 1; letter-spacing: -.045em; margin-left: -.05em; }
+.invite h2 { color: #fff; font-size: clamp(3.25rem, 8.5vw, 8.5rem); font-weight: 700; line-height: 1; letter-spacing: -.045em; margin-left: -.015em; }
 .invite-lead { max-width: 34rem; font-size: 1.375rem; line-height: 1.4; }
 .starters { display: flex; flex-wrap: wrap; gap: .875rem; margin-top: 2rem; }
-.starter { --r: 1.9rem; display: block; padding: 1.1rem 1.6rem; background: #fff; color: var(--ink); font: 600 clamp(1.0625rem, 1.4vw, 1.3125rem)/1.2 var(--font-sora), sans-serif; letter-spacing: -.02em; text-decoration: none; transition: background-color .3s ease, color .3s ease; }
+.starter { --r: 1.9rem; display: block; text-wrap: balance; padding: 1.1rem 1.6rem; background: #fff; color: var(--ink); font: 600 clamp(1.0625rem, 1.4vw, 1.3125rem)/1.2 var(--font-sora), sans-serif; letter-spacing: -.02em; text-decoration: none; transition: background-color .3s ease, color .3s ease; }
 .starter:hover { background: var(--action); color: #fff; }
 .starter:focus-visible { border-radius: var(--r) var(--r) var(--r) 0; }
 .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; padding-bottom: 2rem; }
@@ -360,8 +385,10 @@ h1, h2, h3 {
   .story.live .story-text { position: sticky; top: 0; height: 100svh; padding-top: clamp(1.5rem, 5svh, 3.5rem); }
   .live .story-text h3 { position: static; }
   .live .story-text .steps { position: relative; margin-top: 1.125rem; }
-  .live .step { position: absolute; inset: 0 0 auto; height: auto; opacity: var(--seen, 0); transform: translateY(calc(var(--low, 0) * (100svh - 22rem) - var(--gone, 0) * 1rem)); }
+  /* Each on its own layer and hidden outright once gone, or Safari leaves a faint trace of the last one behind. */
+  .live .step { will-change: transform, opacity; position: absolute; inset: 0 0 auto; height: auto; opacity: var(--seen, 0); transform: translateY(calc(var(--low, 0) * (100svh - 22rem) - var(--gone, 0) * 1rem)); }
   .live .step:first-child { opacity: var(--seen, 1); }
+  .live .step.away { visibility: hidden; }
   /* They rest in that box but are drawn over the whole screen, also when a phone hides its address bar, so they leave by its edges. */
   .story.live .devices canvas { inset: -16.5rem 0 auto; height: 100lvh; }
   .devices-plain { width: calc(100% - 2.5rem); margin: 0 auto; }
@@ -372,8 +399,11 @@ h1, h2, h3 {
   .hero-body { gap: 2rem; padding-top: 1.5rem; }
 }
 @media (max-width: 47.99rem) {
-  .hero { min-height: 92svh; }
-  .hero h1 { font-size: min(17.2vw, 8.5rem); max-width: 5.1em; }
+  .hero h1 { font-size: min(17.2vw, 8.5rem); line-height: 1.08; max-width: 5.1em; }
+  /* Headlines wrap here, so tails need room above the next line. */
+  .big, .case-head h1, .contact h1, .next-project strong { line-height: 1.08; }
+  .case-hero { min-height: var(--screen); padding-bottom: calc(var(--screen) - 100svh); }
+  .case-hero-clear { min-height: 70svh; padding-bottom: 0; }
 }
 @media (max-width: 34rem) {
   .header { padding-block: 1.25rem; gap: 1rem; }

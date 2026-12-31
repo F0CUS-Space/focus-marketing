@@ -7,8 +7,8 @@ import { ServiceArt, type ArtName } from "./service-art";
 
 type Message = { from: "you" | "us"; topic: number; text: string; title?: boolean; art?: ArtName };
 
-/** A message is sent once it reaches this far down the screen. */
-const line = 0.66;
+/** A message is sent once it reaches this far down the screen. Higher on small ones, so there is room to see it open. */
+const line = () => (innerWidth < 1024 ? 0.6 : 0.66);
 
 function Dots() {
   return <span className="dots" aria-hidden="true"><i /><i /><i /></span>;
@@ -50,11 +50,13 @@ export function ServiceChat({ topics, closing, head, foot }: { topics: Service[]
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const check = () => {
-      if (timer) return;
-      // Anything already scrolled past was sent long ago.
+      // Anything already high on the screen was sent long ago, so a fast scroll never finds it empty.
       let next = count;
-      while (next < slots.length && slots[next].getBoundingClientRect().bottom < 0) next++;
-      if (next < slots.length && slots[next].getBoundingClientRect().top < innerHeight * line) next++;
+      while (next < slots.length && slots[next].getBoundingClientRect().top < innerHeight * 0.4) next++;
+      if (timer && next === count) return;
+      clearTimeout(timer);
+      timer = undefined;
+      if (next < slots.length && slots[next].getBoundingClientRect().top < innerHeight * line()) next++;
       if (next === count) return;
       count = next;
       setSent(count);
@@ -63,7 +65,7 @@ export function ServiceChat({ topics, closing, head, foot }: { topics: Service[]
       timer = setTimeout(() => {
         timer = undefined;
         check();
-      }, 420);
+      }, 650);
     };
     const stop = () => {
       removeEventListener("scroll", check);
@@ -82,7 +84,7 @@ export function ServiceChat({ topics, closing, head, foot }: { topics: Service[]
     let frame = 0;
     const read = () => {
       frame = 0;
-      setReading(Math.max(0, names.filter((n) => n.getBoundingClientRect().top < innerHeight * line).length - 1));
+      setReading(Math.max(0, names.filter((n) => n.getBoundingClientRect().top < innerHeight * line()).length - 1));
     };
     const ask = () => {
       frame ||= requestAnimationFrame(read);
@@ -148,7 +150,7 @@ export function ServiceChat({ topics, closing, head, foot }: { topics: Service[]
                     {m.art && <div className="inline-art"><ServiceArt name={m.art} play={live && i < sent} /></div>}
                     {m.title ? <h3>{m.text}</h3> : <p>{m.text}</p>}
                   </div>
-                  {live && i === sent && <Dots />}
+                  {live && (i === sent || i === sent - 1) && <Dots />}
                 </div>
               </li>
             );

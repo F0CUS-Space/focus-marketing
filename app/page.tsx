@@ -35,7 +35,7 @@ export default function Home() {
                 head={<h2 className="big" id="services-title">You say, we do</h2>}
                 foot={
                   <div className="chat-bar">
-                    <AskBar id="chat-ask" label="Your message" placeholder="Well, it started when…" button="Send" />
+                    <AskBar id="chat-ask" label="Your message" placeholder="It started when…" button="Send" />
                   </div>
                 }
               />

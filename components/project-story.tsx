@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { Project } from "@/content/site";
 import { useTrack } from "@/lib/use-track";
 import { Devices, type Cast } from "./devices";
@@ -55,8 +55,17 @@ export function ProjectStory({ project: p }: { project: Project }) {
       style.setProperty("--low", low.toFixed(4));
       style.setProperty("--gone", gone.toFixed(4));
       style.setProperty("--seen", seen.toFixed(3));
+      // Safari draws nearly invisible white text darker than what is behind it.
+      el.classList.toggle("away", seen < 0.04);
     });
   });
+  // Tells iPhone Safari which color to paint behind its bottom bar, see .edge in globals.css.
+  const edge = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const watch = new IntersectionObserver((all) => edge.current?.classList.toggle("on", all.at(-1)!.isIntersecting), { rootMargin: "-99% 0px 0px" });
+    watch.observe(track.current!);
+    return () => watch.disconnect();
+  }, [track]);
   const cast: Cast = {
     kind: p.story.sequence,
     guest: `${p.story.laptop}-desktop.webp`,
@@ -87,6 +96,7 @@ export function ProjectStory({ project: p }: { project: Project }) {
           <Link className="text-link" href={`/work/${p.slug}`} aria-label={`See the ${p.name} project`}>See the project</Link>
         </div>
       </div>
+      <i className="edge" ref={edge} aria-hidden="true" />
     </article>
   );
 }
